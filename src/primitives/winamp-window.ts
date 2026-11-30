@@ -9,30 +9,24 @@ import {
   type ResizeHandle,
 } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/web"
+import {
+  COMPACT_HEIGHT,
+  COMPACT_WIDTH,
+  LOGICAL_WIDTH,
+  MAX_HEIGHT,
+  MAX_WIDTH,
+  computeGeometry,
+  initialBox,
+  isMobileViewport,
+  layoutVars,
+  mobileCompactDimensions,
+  centeredPosition,
+  FULLVIEW_HEIGHT,
+  FULLVIEW_WIDTH,
+  type WinampGeometryDetail,
+} from "./winamp-geometry"
 
-export const LOGICAL_WIDTH = 927
-export const MOBILE_LOGICAL_WIDTH = 580
-export const LOGICAL_HEIGHT = 442
-
-// Desktop default compact Winamp size (496 x 236 px)
-export const COMPACT_WIDTH = 496
-export const BASE_SCALE = COMPACT_WIDTH / LOGICAL_WIDTH // 0.53505933
-export const COMPACT_HEIGHT = Math.round(LOGICAL_HEIGHT * BASE_SCALE) // 236px
-
-// Desktop Full View size
-export const FULLVIEW_WIDTH = 760
-export const FULLVIEW_HEIGHT = 560
-
-export const MOBILE_BREAKPOINT = 560
-
-export interface WinampGeometryDetail {
-  width: number
-  height: number
-  scale: number
-  dW: number
-  dH: number
-  mobile: boolean
-}
+export * from "./winamp-geometry"
 
 export type WinampWindowOptions = {
   title?: string
@@ -47,61 +41,6 @@ export type WinampWindowState = {
   resizing: ResizeDraft | null
   shaded: boolean
   minimized: boolean
-}
-
-export function isMobileViewport(bare?: boolean): boolean {
-  if (bare || typeof window === "undefined") return false
-  return window.innerWidth <= MOBILE_BREAKPOINT
-}
-
-function mobileCompactDimensions(): { width: number; height: number } {
-  const vw = typeof window !== "undefined" ? window.innerWidth : 390
-  const width = Math.max(296, Math.min(420, vw - 24))
-  const scale = width / MOBILE_LOGICAL_WIDTH
-  const height = Math.round(LOGICAL_HEIGHT * scale)
-  return { width, height }
-}
-
-function centeredPosition(w: number, h: number): { x: number; y: number } {
-  const vw = typeof window !== "undefined" ? window.innerWidth : 1280
-  const vh = typeof window !== "undefined" ? window.innerHeight : 800
-  return {
-    x: Math.max(12, Math.round((vw - w) / 2)),
-    y: Math.max(44, Math.round((vh - h) / 2)),
-  }
-}
-
-function initialBox(bare?: boolean): ResizeBox {
-  if (bare) {
-    return { x: 0, y: 0, width: LOGICAL_WIDTH, height: LOGICAL_HEIGHT }
-  }
-  if (isMobileViewport(false)) {
-    const { width, height } = mobileCompactDimensions()
-    const pos = centeredPosition(width, height)
-    return { ...pos, width, height }
-  }
-  const pos = centeredPosition(COMPACT_WIDTH, COMPACT_HEIGHT)
-  return {
-    ...pos,
-    width: COMPACT_WIDTH,
-    height: COMPACT_HEIGHT,
-  }
-}
-
-function computeGeometry(box: ResizeBox, bare?: boolean): WinampGeometryDetail {
-  if (bare) {
-    return { width: box.width, height: box.height, scale: 1, dW: 0, dH: 0, mobile: false }
-  }
-  const mobile = isMobileViewport(false)
-  if (mobile) {
-    const scale = box.width / MOBILE_LOGICAL_WIDTH
-    const dH = Math.max(0, box.height / scale - LOGICAL_HEIGHT)
-    return { width: box.width, height: box.height, scale, dW: 0, dH, mobile: true }
-  }
-  const scale = BASE_SCALE
-  const dW = Math.max(0, box.width / scale - LOGICAL_WIDTH)
-  const dH = Math.max(0, box.height / scale - LOGICAL_HEIGHT)
-  return { width: box.width, height: box.height, scale, dW, dH, mobile: false }
 }
 
 export const winampWindowPrimitive = definePrimitive({
@@ -187,7 +126,7 @@ export const winampWindowPrimitive = definePrimitive({
         }
         return { width: COMPACT_WIDTH, height: COMPACT_HEIGHT }
       },
-      max: () => ({ width: 1240, height: 840 }),
+      max: () => ({ width: MAX_WIDTH, height: MAX_HEIGHT }),
       step: () => 1,
       largeStep: () => 20,
       label: () => context.options().title || "Winamp",
@@ -301,15 +240,13 @@ export const winampWindowPrimitive = definePrimitive({
         const bare = box.width === LOGICAL_WIDTH && box.x === 0 && box.y === 0
         const geom = computeGeometry(box, bare)
         const baseStyle = api.resize.boxStyle(state, "main") ?? ""
-        const shadedHeight = Math.round(54 * geom.scale)
-        const seekTrackNum = geom.mobile ? 448 : Math.round(639 + geom.dW)
         return {
           "aria-label": "Winamp 5 Modern Player",
           "data-shaded": state.shaded ? "" : undefined,
           "data-minimized": state.minimized ? "" : undefined,
           "data-mobile": geom.mobile ? "" : undefined,
           "data-fullview": geom.dH > 6 ? "" : undefined,
-          style: `${baseStyle};--winamp-scale:${geom.scale.toFixed(6)};--base-dw:${geom.dW.toFixed(2)}px;--base-dh:${geom.dH.toFixed(2)}px;--base-seek-num:${seekTrackNum};--winamp-shaded-h:${shadedHeight}px`,
+          style: `${baseStyle};${layoutVars(geom)}`,
         }
       },
       live: live((state, { api }) => {
@@ -364,13 +301,20 @@ export const winampWindowPrimitive = definePrimitive({
     }),
     handle: slot<{ handle: ResizeHandle }>({
       props: { handle: "string" },
-      attrs: (_state, { props, api }) => {
+      attrs: (state, { props, api }) => {
         const h = (props.handle || "se") as ResizeHandle
+        // Only the SE grip is keyboard-operable; the other edges are pointer-only duplicates.
+        if (h !== "se") return { ...api.resize.handleAttrs(h), "aria-hidden": "true" }
+        const box = api.resize.box(state, "main")
         return {
           ...api.resize.handleAttrs(h),
-          tabindex: h === "se" ? "0" : "-1",
+          tabindex: "0",
           role: "separator",
-          "aria-label": `Resize Winamp (${h.toUpperCase()})`,
+          "aria-label": "Resize Winamp",
+          "aria-valuemin": String(COMPACT_WIDTH),
+          "aria-valuemax": String(MAX_WIDTH),
+          "aria-valuenow": String(Math.round(box.width)),
+          "aria-valuetext": `${Math.round(box.width)} × ${Math.round(box.height)} pixels`,
         }
       },
       on: {

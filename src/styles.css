@@ -46,6 +46,16 @@ body.bare-mode .desktop-stage {
   height: 442px;
 }
 
+/* index.html is prerendered (scripts/build.mjs). Until the ui-sdk modules upgrade it,
+   keep menus closed and hold back slider parts, which ui-sdk positions on upgrade. */
+ui-menu-content:not(:defined) {
+  display: none;
+}
+
+ui-slider-control:not(:defined) {
+  visibility: hidden;
+}
+
 /* Top-right Source link on the demo website */
 .demo-source-link {
   position: fixed;
@@ -266,39 +276,71 @@ winamp-titlebar:focus-visible {
   border-radius: 18px 18px 0 0;
 }
 
+/* Each button is a transparent 46×46 hit box (≥24 CSS px at the 0.535 desktop
+   scale) laid edge to edge; the visible 24×21 bevel is drawn by ::before at
+   --bevel-x inside it. */
 .winamp-win-btn {
+  --bevel-x: 11px;
+  --bevel-w: 24px;
   position: absolute;
-  top: 11px;
-  width: 24px;
-  height: 21px;
+  top: -1.5px;
+  width: 46px;
+  height: 46px;
   padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.winamp-win-btn::before {
+  content: "";
+  position: absolute;
+  left: var(--bevel-x);
+  top: 12.5px;
+  width: var(--bevel-w);
+  height: 21px;
   border: 1px solid #0d1426;
   border-radius: 3px;
   background: linear-gradient(180deg, #475470 0%, #24314c 48%, #18233d 100%);
   box-shadow: inset 0 1px 0 rgba(205, 218, 244, 0.36), 0 1px 0 rgba(160, 178, 212, 0.2);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
 }
 
-.winamp-win-btn:hover {
+.winamp-win-btn > svg {
+  position: absolute;
+  left: calc(var(--bevel-x) + var(--bevel-w) / 2);
+  top: 23px;
+  translate: -50% -50%;
+}
+
+.winamp-win-btn:hover::before {
   background: linear-gradient(180deg, #59698b 0%, #2d3e60 48%, #1f2d4e 100%);
 }
 
 .winamp-win-btn:active {
   transform: translateY(1px);
+}
+
+.winamp-win-btn:active::before {
   background: linear-gradient(180deg, #1b253f 0%, #2d3c5c 100%);
 }
 
+.winamp-win-btn:focus-visible::before {
+  box-shadow: 0 0 0 2px rgba(158, 194, 255, 0.85);
+}
+
 .winamp-win-btn--min {
-  left: calc(816px + var(--winamp-dw, 0px));
+  left: calc(781px + var(--winamp-dw, 0px));
+  --bevel-x: 22px;
 }
 .winamp-win-btn--shade {
-  left: calc(847px + var(--winamp-dw, 0px));
+  left: calc(827px + var(--winamp-dw, 0px));
+  --bevel-x: 14px;
 }
 .winamp-win-btn--close {
-  left: calc(879px + var(--winamp-dw, 0px));
-  width: 23px;
+  left: calc(873px + var(--winamp-dw, 0px));
+  --bevel-x: 6px;
+  --bevel-w: 23px;
 }
 
 /* ==========================================================================
@@ -451,6 +493,9 @@ winamp-lcd {
   overflow: hidden;
   z-index: 4;
   cursor: pointer;
+  /* Stand-in for the canvas bezel and glass (lcd-renderer.ts) until the canvas first draws */
+  background: linear-gradient(180deg, #768cc2, #93aae0 7%, #365ba3 15%, #19428e 25%, #153984 42%, #234994 55%, #2c519d 64%, #1b3d84 70%, #112967 71%, #142e6d 92%, #3a5284 97%, #697fb2);
+  box-shadow: inset 0 0 0 4px #1b243a;
 }
 
 .winamp-lcd-canvas {

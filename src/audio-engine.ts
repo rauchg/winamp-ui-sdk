@@ -214,6 +214,11 @@ Whippin' the llama's DOM, rock and roll!`,
   },
 ]
 
+// 0..100 (matches reference.png volume slider thumb at ~98%)
+export const DEFAULT_VOLUME = 98
+
+export const DEFAULT_EQ_GAINS: readonly number[] = [0, 2, 3, 1, 0, -1, 1, 2, 3, 2]
+
 export const EQ_FREQUENCIES = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000] as const
 
 export type PlaybackStatus = "playing" | "paused" | "stopped"
@@ -237,14 +242,14 @@ export class WinampAudioEngine {
   public status: PlaybackStatus = "playing"
   public liveAudioRunning = false
   public currentTime = 0.0
-  public volume = 98 // 0..100 (matches reference.png volume slider thumb at ~98%)
+  public volume = DEFAULT_VOLUME // 0..100
   public muted = false
   public repeat = true // Matches reference.png lit blue Repeat LED & LCD icon
   public shuffle = false
   public eqEnabled = false // Matches reference.png ghosted EQ badge inside LCD
   public eqAuto = false
   public preampDb = 0
-  public eqGains: number[] = [0, 2, 3, 1, 0, -1, 1, 2, 3, 2]
+  public eqGains: number[] = [...DEFAULT_EQ_GAINS]
 
   private lastTickPerf = 0
   private freqBuf = new Uint8Array(128)
