@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@ui-sdk/core':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2
+        specifier: 0.1.0-beta.20
+        version: 0.1.0-beta.20
       '@ui-sdk/web':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(@ui-sdk/core@0.1.0-beta.2)
+        specifier: 0.1.0-beta.20
+        version: 0.1.0-beta.20(@ui-sdk/core@0.1.0-beta.20)
     devDependencies:
       esbuild:
         specifier: ^0.28.2
@@ -300,13 +300,13 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ui-sdk/core@0.1.0-beta.2':
-    resolution: {integrity: sha512-y89M4OKL2Oy1IvFS8FEozn/44BJD9FoRjfecWA4XwFhkSuQADcEcI+eoLdfRK1hkrJZhKkHvhJf4Jtfp1y7aJw==}
+  '@ui-sdk/core@0.1.0-beta.20':
+    resolution: {integrity: sha512-LuC5Ks+chWV5vEpjZFPWsYVnngIkZQFUC3HHGNVdRQyLVKfSZv/Hd7zotzRa0pnoN2BWcNk33ipe2G7dZYzZxg==}
 
-  '@ui-sdk/web@0.1.0-beta.2':
-    resolution: {integrity: sha512-mUyj/Kz0UezsxLjEOvFBE/26CHNAyXpK6VOi7UnxTXYJgsydAiiTKx2W538Me2+HVXAL5+g52gVBEQ7O6pm4zw==}
+  '@ui-sdk/web@0.1.0-beta.20':
+    resolution: {integrity: sha512-1v5JyC6F2NIQw4epoBu9AvxcSCz1X0CEPtITKEAB8ItxO4UyEvLHmOX4LS659PfO0L1hu4JtObSjqlNNVWDiRg==}
     peerDependencies:
-      '@ui-sdk/core': ^0.1.0-beta.2
+      '@ui-sdk/core': ^0.1.0-beta.20
 
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
@@ -458,11 +458,11 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@ui-sdk/core@0.1.0-beta.2': {}
+  '@ui-sdk/core@0.1.0-beta.20': {}
 
-  '@ui-sdk/web@0.1.0-beta.2(@ui-sdk/core@0.1.0-beta.2)':
+  '@ui-sdk/web@0.1.0-beta.20(@ui-sdk/core@0.1.0-beta.20)':
     dependencies:
-      '@ui-sdk/core': 0.1.0-beta.2
+      '@ui-sdk/core': 0.1.0-beta.20
 
   esbuild@0.28.2:
     optionalDependencies:

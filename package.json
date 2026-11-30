@@ -10,13 +10,13 @@
     "url": "https://github.com/rauchg/winamp-ui-sdk.git"
   },
   "scripts": {
-    "dev": "esbuild src/main.ts src/styles.css --bundle --format=esm --target=es2022 --outdir=public --servedir=public --watch",
-    "build": "esbuild src/main.ts src/styles.css --bundle --minify --format=esm --target=es2022 --outdir=public",
+    "dev": "node scripts/build.mjs --dev && esbuild src/main.ts src/styles.css --bundle --format=esm --target=es2022 --outdir=public --servedir=public --watch",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ui-sdk/core": "0.1.0-beta.2",
-    "@ui-sdk/web": "0.1.0-beta.2"
+    "@ui-sdk/core": "0.1.0-beta.20",
+    "@ui-sdk/web": "0.1.0-beta.20"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

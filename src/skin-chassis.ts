@@ -289,8 +289,8 @@ export function renderChassisSvg(): string {
       <text id="chassis-winamp-sh" x="463.5" y="33.5" text-anchor="middle" font-family="'Trebuchet MS', 'Arial Black', Arial, sans-serif" font-weight="800" font-size="21" letter-spacing="2.2" fill="#0d152b">WINAMP</text>
       <text id="chassis-winamp-tx" x="462.5" y="32.5" text-anchor="middle" font-family="'Trebuchet MS', 'Arial Black', Arial, sans-serif" font-weight="800" font-size="21" letter-spacing="2.2" fill="#94a1ba">WINAMP</text>
 
-      <rect id="chassis-right-bar" x="539" y="22.5" width="258" height="7.5" rx="3.75" fill="url(#chromeBarGrad)" stroke="#141c30" stroke-width="0.9" />
-      <line id="chassis-right-bar-hi" x1="542" y1="24.2" x2="794" y2="24.2" stroke="rgba(242,247,255,0.68)" stroke-width="1.1" stroke-linecap="round" />
+      <rect id="chassis-right-bar" x="539" y="22.5" width="245" height="7.5" rx="3.75" fill="url(#chromeBarGrad)" stroke="#141c30" stroke-width="0.9" />
+      <line id="chassis-right-bar-hi" x1="542" y1="24.2" x2="781" y2="24.2" stroke="rgba(242,247,255,0.68)" stroke-width="1.1" stroke-linecap="round" />
 
       <!-- 3. Menubar Strip -->
       <rect id="chassis-menubar-bg" x="3" y="51" width="920" height="42" fill="url(#menubarGrad)" />
@@ -461,8 +461,8 @@ export function updateChassisGeometry(svg: SVGSVGElement, rawDW: number, rawDH: 
     setAttr("chassis-left-bar-hi", { x2: 384 + halfDW })
     setAttr("chassis-winamp-sh", { x: 463.5 + halfDW })
     setAttr("chassis-winamp-tx", { x: 462.5 + halfDW })
-    setAttr("chassis-right-bar", { x: 539 + halfDW, width: 258 + halfDW })
-    setAttr("chassis-right-bar-hi", { x1: 542 + halfDW, x2: 794 + dW })
+    setAttr("chassis-right-bar", { x: 539 + halfDW, width: 245 + halfDW })
+    setAttr("chassis-right-bar-hi", { x1: 542 + halfDW, x2: 781 + dW })
   }
 
   setAttr("chassis-menubar-bg", { width: bodyW })
